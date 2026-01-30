@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane fx:id="anchorPane" prefHeight="440.0" prefWidth="711.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.ssherkansing.controllers.SimulationController">
+    <children>
+        <!-- Magazijn -->
+        <Rectangle fill="#fd6b28" height="17.0" layoutX="379.0" layoutY="426.0" width="101.0"  />
+        <!-- Deur -->
+        <Rectangle fill="#347910" height="17.0" layoutX="228.0" layoutY="6.0" width="77.0" />
+        
+        <!-- Kassa -->
+        <Rectangle fill="#868686" height="67.0" layoutX="45.0" layoutY="264.0" width="35.0" />
+        <Circle fill="#d03008" layoutX="18.0" layoutY="298.0" radius="14.0" />
+
+        <!-- Schap 1: Eieren (Droog) -->
+        <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#fde080" height="67.0" layoutX="210.0" layoutY="128.0" stroke="BLACK" width="108.0" />
+        <Label fx:id="lblSchap0" alignment="CENTER" layoutX="210.0" layoutY="140.0" prefWidth="108.0" text="Eieren 20/20" textAlignment="CENTER" />
+        
+        <!-- Schap 2: Meel (Droog) -->
+        <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#fde080" height="67.0" layoutX="210.0" layoutY="264.0" stroke="BLACK" width="108.0" />
+        <Label fx:id="lblSchap1" alignment="CENTER" layoutX="210.0" layoutY="276.0" prefWidth="108.0" text="Meel 20/20" textAlignment="CENTER" />
+
+        <!-- Schap 3: Kip (Koel) -->
+        <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#fdca23" height="67.0" layoutX="378.0" layoutY="128.0" stroke="BLACK" width="108.0" />
+        <Label fx:id="lblSchap2" alignment="CENTER" layoutX="378.0" layoutY="140.0" prefWidth="108.0" text="Kip 20/20" textAlignment="CENTER" />
+
+        <!-- Schap 4: Kwark (Koel) -->
+        <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#fdca23" height="67.0" layoutX="378.0" layoutY="264.0" stroke="BLACK" width="108.0" />
+        <Label fx:id="lblSchap3" alignment="CENTER" layoutX="378.0" layoutY="276.0" prefWidth="108.0" text="Kwark 20/20" textAlignment="CENTER" />
+
+        <!-- Schap 5: Patat (Vries) -->
+        <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#ba9416" height="67.0" layoutX="544.0" layoutY="128.0" stroke="BLACK" width="108.0" />
+        <Label fx:id="lblSchap4" alignment="CENTER" layoutX="544.0" layoutY="140.0" prefWidth="108.0" text="Patat 20/20" textAlignment="CENTER" />
+
+        <!-- Schap 6: Vissticks (Vries) -->
+        <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#ba9416" height="67.0" layoutX="544.0" layoutY="264.0" stroke="BLACK" width="108.0" />
+        <Label fx:id="lblSchap5" alignment="CENTER" layoutX="544.0" layoutY="276.0" prefWidth="108.0" text="Vis 20/20" textAlignment="CENTER" />
+
+        <!-- Karretjes/Mandjes area -->
+        <Rectangle fill="#dd1fff" height="43.0" layoutX="32.0" layoutY="45.0" stroke="BLACK" width="53.0" />
+        <Rectangle fill="#6dff1f" height="43.0" layoutX="32.0" layoutY="107.0" stroke="BLACK" width="53.0" />
+
+        <!-- Dynamische entiteiten komen hier via code -->
+    </children>
+</AnchorPane>
