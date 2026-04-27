@@ -1,15 +1,22 @@
 package org.example.ssherkansing.models;
 
-import java.sql.Array;
-import java.util.ArrayList;
-import java.util.List;
-
+/**
+ * Het magazijn van de supermarkt. Levert dozen met producten aan een
+ * {@link Vakkenvuller}, die ze vervolgens in de schappen legt.
+ */
 public class Magazijn {
-    // Locatie van magazijn (bovenaan scherm)
     public static final double X = 380;
     public static final double Y = 440;
-    public void pakUitMagazijn(Vakkenvuller v){
-        v.setDraagtProducten(15);
-        System.out.println("De vakkenvuller pakt een doos uit het magazijn."); //Vraagt aantal producten op die vakkenvuller draagt //Andere manier van gevulde product aanroepen
+
+    private static final int LEVERING_AANTAL = 15;
+
+    /**
+     * Levert een vaste hoeveelheid producten uit het magazijn.
+     *
+     * @return het aantal producten in de geleverde doos
+     */
+    public int leverProducten() {
+        System.out.println("De vakkenvuller pakt een doos uit het magazijn.");
+        return LEVERING_AANTAL;
     }
 }
