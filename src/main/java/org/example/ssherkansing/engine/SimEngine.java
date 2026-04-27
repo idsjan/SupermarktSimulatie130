@@ -7,33 +7,52 @@ import javafx.scene.layout.AnchorPane;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * De motor van de simulatie. Spawnt klanten, tikt alle actors en ruimt klanten op
+ * die klaar zijn. Maakt eenmalig een gedeelde {@link Magazijn} en {@link Kassa} aan.
+ */
 public class SimEngine extends AnimationTimer {
+    private static final long SPAWN_INTERVAL_NS = 5_000_000_000L;
+    private static final double VAKKENVULLER_START_X = 200;
+
     private List<GameObject> actors = new ArrayList<>();
     private List<Schap> schappen;
     private AnchorPane root;
     private long lastSpawn = 0;
     private int spawnCounter = 0;
+    private Magazijn magazijn;
+    private Kassa kassa;
 
-
+    /**
+     * Maakt de engine met de gegeven schappen en de root van de scene.
+     *
+     * @param schappen alle schappen in de simulatie
+     * @param root de JavaFX-AnchorPane waarop entiteiten getekend worden
+     */
     public SimEngine(List<Schap> schappen, AnchorPane root) {
         this.schappen = schappen;
         this.root = root;
-        
-        // Voeg 2 vakkenvullers toe
-        Vakkenvuller v1 = new Vakkenvuller(schappen, 200);
+        this.magazijn = new Magazijn();
+        this.kassa = new Kassa();
+
+        Vakkenvuller v1 = new Vakkenvuller(schappen, magazijn, VAKKENVULLER_START_X);
         actors.add(v1);
         root.getChildren().addAll(v1.getView());
     }
 
+    /**
+     * Wordt elke frame aangeroepen door JavaFX. Spawnt klanten op interval en
+     * werkt alle actors bij.
+     *
+     * @param now huidige tijd in nanoseconden
+     */
     @Override
     public void handle(long now) {
-        // Spawn klant elke 5 seconden (5 mld nanosec)
-        if (now - lastSpawn > 5_000_000_000L) {
+        if (now - lastSpawn > SPAWN_INTERVAL_NS) {
             spawnKlant();
             lastSpawn = now;
         }
 
-        // Update alle actors
         List<GameObject> teVerwijderen = new ArrayList<>();
         for (GameObject actor : actors) {
             actor.update();
@@ -42,7 +61,6 @@ public class SimEngine extends AnimationTimer {
             }
         }
 
-        // Opruimen klanten die weg zijn
         for (GameObject obj : teVerwijderen) {
             root.getChildren().remove(obj.getView());
             actors.remove(obj);
@@ -51,9 +69,8 @@ public class SimEngine extends AnimationTimer {
 
     private void spawnKlant() {
         spawnCounter++;
-        Klant k = new Klant(schappen);
+        Klant k = new Klant(schappen, kassa, spawnCounter);
         k.setBeginGrootteLijst(k.getItems());
-        k.setklantID(spawnCounter); //Verhoogt klantID met 1
         actors.add(k);
         root.getChildren().add(k.getView());
         System.out.println("\nEngine: Nieuwe klant gespawned. spawnCounter: " + spawnCounter);

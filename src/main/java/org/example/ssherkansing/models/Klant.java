@@ -4,108 +4,145 @@ import org.example.ssherkansing.states.StateMachineKlant;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 
+/**
+ * Stelt een klant in de supermarkt voor. Doorloopt een state-machine van
+ * binnenkomen, drager pakken, langs de schappen, in de kassarij wachten,
+ * afrekenen en weggaan.
+ */
 public class Klant extends GameObject {
+    private static final int SPAWN_WACHTTIJD = 120;
+    private static final int DRAGER_PAK_TIJD = 240;
+    private static final int LOOP_TIJD = 60;
+    private static final int WACHT_TIJD = 150;
+    private static final int MIN_ITEMS = 1;
+    private static final int MAX_ITEMS = 6;
+    private static final int MAND_GRENS = 4;
+    private static final double DEUR_X = 260;
+    private static final double DEUR_Y = 20;
+    private static final double DRAGER_X = 50;
+    private static final double DRAGER_Y = 80;
+    private static final double KASSA_X = 45;
+    private static final double KASSA_Y = 260;
+    private static final double KLANT_RADIUS = 10;
+    private static final double SCHAP_OFFSET_Y = 30;
+
     private StateMachineKlant status = StateMachineKlant.SPAWNEN;
     private List<String> boodschappenLijst = new ArrayList<>();
-    private List<Product> drager = new ArrayList<>();
-    private List<Schap> alleSchappen; //Refereert naar rectangles
-    private double totaal;
+    private Drager drager;
+    private List<Schap> alleSchappen;
+    private Kassa kassa;
 
     private Schap huidigDoelSchap;
     private int timer = 0;
     private boolean isFinished = false;
     private int klantID;
     private int beginGrootteLijst;
-    private int items; //De rnd 1-6 items, wordt in engine gekoppeld aan beginGrootteLijst
-    private boolean heeftMand = false;
-    private boolean heeftWagen =  false; //Wagen en mand
+    private int items;
 
-    public double getTotaal() {
-        return totaal;
-    }
-
-    public void setHeeftMand(boolean heeftMand) {
-        this.heeftMand = heeftMand;
-    }
-    public void setHeeftWagen(boolean heeftWagen) {
-        this.heeftWagen = heeftWagen;
-    }
-;
+    /**
+     * @return het unieke ID van de klant
+     */
     public int getklantID() {
         return klantID;
     }
+
+    /**
+     * @param klantID het te zetten klantID
+     */
     public void setklantID(int klantID) {
         this.klantID = klantID;
     }
 
-    public int  getBeginGrootteLijst() {
+    /**
+     * @return de oorspronkelijke lengte van de boodschappenlijst
+     */
+    public int getBeginGrootteLijst() {
         return beginGrootteLijst;
     }
+
+    /**
+     * @param beginGrootteLijst de te onthouden startlengte van de boodschappenlijst
+     */
     public void setBeginGrootteLijst(int beginGrootteLijst) {
         this.beginGrootteLijst = beginGrootteLijst;
     }
+
+    /**
+     * @return het aantal items dat deze klant gaat halen
+     */
     public int getItems() {
         return items;
     }
+
+    /**
+     * @param items het aantal items dat deze klant gaat halen
+     */
     public void setItems(int items) {
         this.items = items;
-    } //weg?
-    public Klant() { //Om makkelijk object aan te maken
-        // 1. Roep super aan met standaard waardes (nodig voor GameObject)
-        super(new Circle(10, Color.CYAN), 260, 20);
-
-        // 2. Initialiseer een lege lijst om errors te voorkomen
-        this.alleSchappen = new ArrayList<>();
-
-        // 3. Zet standaard waardes voor variabelen die anders null/0 blijven
-        this.setklantID(1);
     }
-    public Klant(List<Schap> schappen) {
-        super(new Circle(10, Color.CYAN), 260, 20); // Start bij deur
+
+    /**
+     * @return de drager (mand of winkelwagen) waarin de klant zijn producten verzamelt
+     */
+    public Drager getDrager() {
+        return drager;
+    }
+
+    /**
+     * Maakt een klant aan bij de deur en genereert een willekeurige boodschappenlijst.
+     *
+     * @param schappen alle schappen waar de klant uit kan kiezen
+     * @param kassa de kassa waarbij de klant later afrekent
+     * @param klantID uniek nummer voor herkenning in de logs
+     */
+    public Klant(List<Schap> schappen, Kassa kassa, int klantID) {
+        super(new Circle(KLANT_RADIUS, Color.CYAN), DEUR_X, DEUR_Y);
         this.alleSchappen = schappen;
+        this.kassa = kassa;
+        this.klantID = klantID;
         genereerLijst();
     }
 
     private void genereerLijst() {
         Random rand = new Random();
-        items = rand.nextInt(6) + 1; // 1-6 items
+        items = rand.nextInt(MAX_ITEMS) + MIN_ITEMS;
         System.out.println(items + " Producten op boodschappenlijst van klant " + klantID + ":");
         for (int i = 0; i < items; i++) {
             Schap s = alleSchappen.get(rand.nextInt(alleSchappen.size()));
             boodschappenLijst.add(s.getProduct().getNaam());
-            System.out.print(s.getProduct().getNaam() + ", "); //Print per product naam uit
+            System.out.print(s.getProduct().getNaam() + ", ");
         }
     }
 
+    /**
+     * Voert een tick uit van de state-machine. Wordt elke frame aangeroepen.
+     */
     @Override
     public void update() {
         timer++;
-        
+
         switch (status) {
             case SPAWNEN:
-                if (timer > 120) { // 1 sec wachten
+                if (timer > SPAWN_WACHTTIJD) {
                     status = StateMachineKlant.WINKELWAGEN_PAKKEN;
-                    System.out.println(
-                            "Klant "+ klantID+" : Ik ben binnen.");
+                    System.out.println("Klant " + klantID + " : Ik ben binnen.");
                 }
                 break;
 
-            case WINKELWAGEN_PAKKEN: //Drager implementeren
-                setPositie(50, 80); // Bij karretjes
-
-                if (timer > 240) {
-                if (items < 4)
-                {
-                    setHeeftMand(true);
-                    System.out.println("Klant " + klantID + " pakt winkelmand");
-                }
-                else if (items > 4 && items <= 6)
-                {
-                    setHeeftWagen(true);
-                    System.out.println("Klant " + klantID + " pakt winkelwagen");
-                }
+            case WINKELWAGEN_PAKKEN:
+                setPositie(DRAGER_X, DRAGER_Y);
+                if (timer > DRAGER_PAK_TIJD) {
+                    if (items <= MAND_GRENS) {
+                        drager = new Mand();
+                        System.out.println("Klant " + klantID + " pakt winkelmand");
+                    } else {
+                        drager = new Winkelwagen();
+                        System.out.println("Klant " + klantID + " pakt winkelwagen");
+                    }
                     status = StateMachineKlant.NAAR_SCHAP;
                 }
                 break;
@@ -115,7 +152,6 @@ public class Klant extends GameObject {
                     status = StateMachineKlant.NAAR_KASSA;
                     return;
                 }
-                // Zoek schap voor eerste item
                 String doelItem = boodschappenLijst.get(0);
                 for (Schap s : alleSchappen) {
                     if (s.getProduct().getNaam().equals(doelItem)) {
@@ -123,43 +159,48 @@ public class Klant extends GameObject {
                         break;
                     }
                 }
-                setPositie(huidigDoelSchap.getX(), huidigDoelSchap.getY() + 30); // Ga voor schap staan
-                if (timer % 60 == 0) status = StateMachineKlant.PRODUCT_PAKKEN;
+                setPositie(huidigDoelSchap.getX(), huidigDoelSchap.getY() + SCHAP_OFFSET_Y);
+                if (timer % LOOP_TIJD == 0) status = StateMachineKlant.PRODUCT_PAKKEN;
                 break;
 
             case PRODUCT_PAKKEN:
                 Product p = huidigDoelSchap.pakProduct();
                 if (p != null) {
-                    drager.add(p);
-                    System.out.println("Klant "+ klantID+": " + p.getNaam() + " gepakt.");
+                    drager.voegToe(p);
+                    System.out.println("Klant " + klantID + ": " + p.getNaam() + " gepakt.");
                 }
-                boodschappenLijst.remove(0); // Item afvinken
-                System.out.println("Resterende producten om te pakken: (" + boodschappenLijst.size()  +"/"+ getBeginGrootteLijst() +")." ); //Nieuwe variabele in begin instantieren, ter grootte van totale lijst
-                status = StateMachineKlant.NAAR_SCHAP; // Volgende item
+                boodschappenLijst.remove(0);
+                System.out.println("Resterende producten om te pakken: (" + boodschappenLijst.size() + "/" + getBeginGrootteLijst() + ").");
+                status = StateMachineKlant.NAAR_SCHAP;
                 break;
 
             case NAAR_KASSA:
-                setPositie(45, 260); // Kassa
-
-                //kassa.kassarij.peek().getKlantID(this);
-
-                if (timer > 150) status = StateMachineKlant.AFREKENEN;
+                setPositie(KASSA_X, KASSA_Y);
+                kassa.sluitAanInRij(this);
+                status = StateMachineKlant.IN_WACHTRIJ;
                 break;
 
-            case AFREKENEN://Gaan in queue
+            case IN_WACHTRIJ:
+                if (kassa.isEersteInRij(this) && timer % WACHT_TIJD == 0) {
+                    status = StateMachineKlant.AFREKENEN;
+                }
+                break;
 
-                totaal = 0;
-                for (Product prod : drager) totaal += prod.getPrijs();
-                System.out.println("Klant "+ klantID+": Afgerekend: " + String.format("%.2f", totaal));
+            case AFREKENEN:
+                double totaal = kassa.verwerkAfrekening(this);
+                System.out.println("Klant " + klantID + ": Afgerekend: " + String.format("%.2f", totaal));
                 status = StateMachineKlant.WEGGAAN;
                 break;
 
             case WEGGAAN:
-                setPositie(260, 20); // Deur
+                setPositie(DEUR_X, DEUR_Y);
                 isFinished = true;
                 break;
         }
     }
 
+    /**
+     * @return true als de klant klaar is en uit de simulatie verwijderd kan worden
+     */
     public boolean isFinished() { return isFinished; }
 }
